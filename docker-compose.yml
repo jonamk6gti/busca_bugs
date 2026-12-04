@@ -1,0 +1,64 @@
+# ALC Inspector en el servidor. Las variables salen del archivo .env (ver .env.example).
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: qa-inspector-db
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=${DB_ROOT_PASS:?definí DB_ROOT_PASS en .env}
+      - MARIADB_DATABASE=${DB_NAME:-qa_inspector}
+      - MARIADB_USER=${DB_USER:-qa_inspector}
+      - MARIADB_PASSWORD=${DB_PASS:?definí DB_PASS en .env}
+    volumes:
+      - qa-inspector-mariadb:/var/lib/mysql
+    healthcheck: # informativo (docker compose ps); la app igual reintenta sola si arranca antes que la base (ver server.js)
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  qa-inspector:
+    build: .
+    image: qa-inspector:latest
+    container_name: qa-inspector
+    restart: unless-stopped
+    init: true        # recoge los procesos hijos de Chromium (evita zombis)
+    ipc: host         # recomendado por Playwright: Chromium usa memoria compartida y /dev/shm de Docker es de 64 MB
+    depends_on:
+      - mariadb
+    ports:
+      - "${PUERTO_PUBLICO:-3003}:3000"
+    environment:
+      - PORT=3000
+      - PANEL_USER=${PANEL_USER:-}
+      - PANEL_PASS=${PANEL_PASS:-}
+      - MAX_NAVEGADORES=${MAX_NAVEGADORES:-2}     # ejecuciones simultáneas (cada una abre un Chromium de ~300-500 MB)
+      - MAX_EJECUCIONES=${MAX_EJECUCIONES:-0}     # 0 = no borrar nunca el historial en disco
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_USER=${DB_USER:-qa_inspector}
+      - DB_PASS=${DB_PASS:?definí DB_PASS en .env}
+      - DB_NAME=${DB_NAME:-qa_inspector}
+      - ADMIN_USER=${ADMIN_USER:-admin}           # primer usuario del panel (se crea solo una vez, la primera vez que arranca)
+      - ADMIN_PASS=${ADMIN_PASS:?definí ADMIN_PASS en .env}
+      - IA_URL=${IA_URL:-http://ia-llama-qwen38:8001/v1/chat/completions}   # "generar flujo con IA" (llama.cpp, compatible con OpenAI)
+      - IA_MODELO=${IA_MODELO:-Qwen3.8-27B}
+      - IA_API_KEY=${IA_API_KEY:-}
+      - ZONA_HORARIA=${ZONA_HORARIA:-Europe/Madrid}          # hora de la ejecución programada de cada proyecto
+      - URL_PUBLICA=${URL_PUBLICA:-http://100.84.195.20:3003}  # para los links a informes en los avisos
+    volumes:
+      - qa-inspector-data:/app/data               # historial (JSON + capturas) y qa-inspector-mariadb: proyectos/flujos/usuarios
+    networks:
+      - default
+      - red_servidor                              # para llegar a la IA (ia-llama-qwen38)
+
+volumes:
+  qa-inspector-data:
+    name: qa-inspector-data
+  qa-inspector-mariadb:
+    name: qa-inspector-mariadb
+
+networks:
+  red_servidor:
+    external: true                                # la misma red que usan Auditorias.IA y el llama.cpp
+    name: ${RED_IA:-red_servidor}                 # nombre REAL de esa red (ver: docker inspect ia-llama-qwen38)

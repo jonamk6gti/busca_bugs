@@ -1,0 +1,16 @@
+node_modules/
+data/
+.env
+*.log
+
+# detector Python del prototipo (vive aparte, no forma parte de ALC Inspector)
+bug_detector.py
+dashboard.py
+idor_tester.py
+report_generator.py
+test_detector.py
+requirements.txt
+findings.jsonl
+informes/
+__pycache__/
+*.pyc

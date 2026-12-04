@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alc-inspector · informe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css?v=4">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="titlebar">
+    <span class="dot r"></span><span class="dot a"></span><span class="dot g"></span>
+    <span class="path">~/qa-alcware/inspector<span class="cursor"></span></span>
+    <span class="badge-publico">modo público · solo lectura</span>
+  </div>
+  <div class="hero">
+    <h1><span>&gt;_</span> alc-inspector <small>— informe compartido</small></h1>
+    <p>Vista de solo lectura de un informe ya generado. No requiere login ni permite lanzar nuevos análisis.</p>
+  </div>
+
+  <div class="panel" style="margin-top:20px" id="resultPanel">
+    <h2>Resultado</h2>
+    <div id="resultBody">
+      <div class="empty-state">cargando informe<span class="cursor"></span></div>
+    </div>
+  </div>
+</div>
+
+<script src="/app-comun.js"></script>
+<script>
+(function cargarInformePublico() {
+  const partes = location.pathname.split('/').filter(Boolean);
+  const id = partes[partes.length - 1];
+  fetch('/api/historial/' + id)
+    .then(r => { if (!r.ok) throw new Error('informe no encontrado (¿se reinició el contenedor?)'); return r.json(); })
+    .then(data => despacharRender(data))
+    .catch(err => {
+      const body = document.getElementById('resultBody');
+      body.innerHTML = '';
+      body.appendChild(el('div', { class: 'err-box' }, 'No se pudo cargar el informe: ' + err.message));
+    });
+})();
+</script>
+</body>
+</html>

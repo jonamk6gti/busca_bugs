@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alc-inspector · acceso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=4">
+</head>
+<body class="pagina-login">
+<div class="login-caja">
+  <div class="titlebar">
+    <span class="dot r"></span><span class="dot a"></span><span class="dot g"></span>
+    <span class="path">~/qa-alcware/inspector<span class="cursor"></span></span>
+  </div>
+  <div class="panel">
+    <h2>Iniciar sesión</h2>
+    <form id="frmLogin">
+      <label>Usuario</label>
+      <input type="text" id="usuario" autocomplete="username" required autofocus>
+      <label>Contraseña</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <div id="loginError" class="err-box oculto" style="margin-top:14px"></div>
+      <button class="btn" type="submit">▶ entrar</button>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('frmLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('loginError');
+  err.classList.add('oculto');
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usuario: document.getElementById('usuario').value, password: document.getElementById('password').value }),
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = body.error || 'No se pudo entrar'; err.classList.remove('oculto'); btn.disabled = false; return; }
+    const destino = new URLSearchParams(location.search).get('next');
+    location.href = destino && destino.startsWith('/') ? destino : '/';
+  } catch (e2) {
+    err.textContent = 'No se pudo conectar con el servidor: ' + e2.message;
+    err.classList.remove('oculto');
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

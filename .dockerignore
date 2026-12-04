@@ -1,0 +1,10 @@
+node_modules
+data
+.git
+.vscode
+*.tar
+*.tar.gz
+.env
+Dockerfile
+docker-compose*.yml
+*.md

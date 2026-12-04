@@ -1,0 +1,63 @@
+# ALC Inspector para pegar en Portainer (Stacks > Add stack > Web editor).
+# NO tiene "build": usa una imagen que ya existe en el servidor (qa-inspector:latest). Constrúyela antes desde la carpeta
+# del proyecto con:   docker build -t qa-inspector:latest .      (ver DEPLOY.md, sección "Portainer").
+# Las variables se rellenan en Portainer, en "Environment variables" (no hace falta un archivo .env).
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: qa-inspector-db
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=${DB_ROOT_PASS:-Aliceiap4ss}
+      - MARIADB_DATABASE=${DB_NAME:-qa_inspector}
+      - MARIADB_USER=${DB_USER:-admin}
+      - MARIADB_PASSWORD=${DB_PASS:-Aliceiap4ss}
+    volumes:
+      - qa-inspector-mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  qa-inspector:
+    image: qa-inspector:latest
+    pull_policy: never       # la imagen es local: que no intente descargarla de Docker Hub
+    container_name: qa-inspector
+    restart: unless-stopped
+    init: true
+    ipc: host
+    depends_on:
+      - mariadb
+    ports:
+      - "${PUERTO_PUBLICO:-3003}:3000"
+    environment:
+      - PORT=3000
+      - PANEL_USER=${PANEL_USER:-}
+      - PANEL_PASS=${PANEL_PASS:-}
+      - MAX_NAVEGADORES=${MAX_NAVEGADORES:-2}
+      - MAX_EJECUCIONES=${MAX_EJECUCIONES:-0}
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_USER=${DB_USER:-admin}
+      - DB_PASS=${DB_PASS:-Aliceiap4ss}
+      - DB_NAME=${DB_NAME:-qa_inspector}
+      - ADMIN_USER=${ADMIN_USER:-admin}
+      - ADMIN_PASS=${ADMIN_PASS:-Aliceiap4ss}
+      # IA para "generar/corregir con IA": el llama.cpp de Auditorias.IA (Qwen3.8-27B, compatible con OpenAI), que vive en
+      # OTRO servidor (alice-ia): su puerto 8001 está publicado en la IP de la red local 192.168.1.151.
+      # IA_API_KEY = la misma clave que usa Auditorias.IA (AI_API_KEY).
+      - IA_URL=${IA_URL:-http://192.168.1.151:8001/v1}
+      - IA_MODELO=${IA_MODELO:-Qwen3.8-27B}
+      - IA_API_KEY=${IA_API_KEY:-sk-38c483cdae154cafac6ed0bf09cfd2eb}
+      # ejecución programada: hora local de los proyectos y dirección del panel para los links de los avisos
+      - ZONA_HORARIA=${ZONA_HORARIA:-Europe/Madrid}
+      - URL_PUBLICA=${URL_PUBLICA:-http://100.84.195.20:3003}
+    volumes:
+      - qa-inspector-data:/app/data
+
+volumes:
+  qa-inspector-data:
+    name: qa-inspector-data
+  qa-inspector-mariadb:
+    name: qa-inspector-mariadb
