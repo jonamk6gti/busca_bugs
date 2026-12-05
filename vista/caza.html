@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cazador de bugs</title>
+<title>jonamk6gti · Cazador de bugs</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><polygon points='24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5' fill='none' stroke='%234f8cff' stroke-width='3'/><circle cx='24' cy='24' r='8' fill='none' stroke='%238a5cff' stroke-width='3'/><circle cx='24' cy='24' r='2.5' fill='%23ff5a6a'/></svg>">
 <style>
   :root{
     --bg:#0f1420; --panel:#171e2e; --panel2:#1e2740; --borde:#2b3755;
@@ -14,6 +15,11 @@
   body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
   .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
   h1{font-size:26px;margin:4px 0 2px;display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+  .brand .logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 0 12px rgba(122,92,255,.4))}
+  .brand .name{font-size:28px;font-weight:800;letter-spacing:.3px;line-height:1.05;
+    background:linear-gradient(92deg,#4f8cff 0%,#8a5cff 55%,#ff5a6a 115%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .tag{font-size:11px;color:var(--suave);letter-spacing:3px;text-transform:uppercase;margin-top:3px}
   .sub{color:var(--suave);margin:0 0 20px;font-size:14px}
   .card{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:18px;margin-bottom:16px}
   label{display:block;font-size:13px;color:var(--suave);margin:10px 0 4px}
@@ -68,7 +74,23 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🎯 Cazador de bugs</h1>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="jonamk6gti">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8a5cff"/>
+        </linearGradient>
+      </defs>
+      <polygon points="24,2 43.1,13 43.1,35 24,46 4.9,35 4.9,13" fill="url(#lg)" fill-opacity="0.12" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="9.5" fill="none" stroke="url(#lg)" stroke-width="2.2"/>
+      <path d="M24 9v6 M24 33v6 M9 24h6 M33 24h6" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3" fill="#ff5a6a"/>
+    </svg>
+    <div class="bt">
+      <div class="name">jonamk6gti</div>
+      <div class="tag">bug hunter · cazador de bugs</div>
+    </div>
+  </div>
   <p class="sub">Analiza una web autorizada y lista los posibles fallos de seguridad, ordenados por gravedad.</p>
 
   <div class="nota">⚖️ Úsalo solo contra <b>tu propia web</b>, un <b>lab de práctica</b>, o un programa donde estés inscrito y que <b>permita herramientas automáticas</b>. En objetivos reales, marca el <b>modo respetuoso</b>.</div>
