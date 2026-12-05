@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cazador de bugs</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2740; --borde:#2b3755;
+    --txt:#e8edf7; --suave:#9fb0cc; --acento:#4f8cff; --acento2:#3f74d6;
+    --alta:#ff5a6a; --media:#ffb34d; --baja:#8aa0c4; --ok:#35c28a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:26px;margin:4px 0 2px;display:flex;align-items:center;gap:10px}
+  .sub{color:var(--suave);margin:0 0 20px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--suave);margin:10px 0 4px}
+  input[type=text],input[type=password]{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--borde);background:var(--panel2);color:var(--txt);font-size:15px}
+  input:focus{outline:none;border-color:var(--acento)}
+  .fila{display:flex;gap:10px}.fila>div{flex:1}
+  .chk{display:flex;align-items:center;gap:9px;margin-top:14px;color:var(--suave);font-size:14px;cursor:pointer}
+  .chk input{width:18px;height:18px;accent-color:var(--acento)}
+  button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:var(--acento);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  button:hover{background:var(--acento2)} button:disabled{opacity:.5;cursor:default}
+  .mini{font-size:12px;color:var(--suave);margin-top:8px}
+  .avanzado{margin-top:12px}
+  .avanzado summary{cursor:pointer;color:var(--acento);font-size:13px}
+  .estado{display:none;margin:14px 0;padding:12px 14px;border-radius:10px;font-size:14px}
+  .estado.info{display:block;background:var(--panel2);border:1px solid var(--borde);color:var(--suave)}
+  .estado.err{display:block;background:#3a1b22;border:1px solid #6b2b36;color:#ffc2cb}
+  .cargando{display:none;text-align:center;color:var(--suave);padding:26px}
+  .cargando.on{display:block}
+  .spin{width:34px;height:34px;border:3px solid var(--borde);border-top-color:var(--acento);border-radius:50%;margin:0 auto 12px;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .resumen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .pill{padding:7px 13px;border-radius:999px;font-size:14px;font-weight:600;background:var(--panel2);border:1px solid var(--borde)}
+  .pill.a{color:var(--alta)} .pill.m{color:var(--media)} .pill.b{color:var(--baja)}
+  .ia{background:var(--panel2);border:1px solid var(--borde);border-left:3px solid var(--acento);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--txt)}
+  .ia b{color:var(--acento)}
+  .bug{background:var(--panel);border:1px solid var(--borde);border-radius:11px;padding:13px 15px;margin-bottom:10px;border-left:4px solid var(--baja)}
+  .bug.alta{border-left-color:var(--alta)} .bug.media{border-left-color:var(--media)} .bug.baja{border-left-color:var(--baja)}
+  .bug .top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+  .sev{font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:6px;letter-spacing:.5px}
+  .sev.alta{background:#3a1b22;color:var(--alta)} .sev.media{background:#3a2e17;color:var(--media)} .sev.baja{background:#20293c;color:var(--baja)}
+  .bug h3{margin:0;font-size:15px;font-weight:600;flex:1}
+  .bug .det{color:var(--suave);font-size:13.5px;margin:4px 0}
+  .bug .sug{color:var(--ok);font-size:13px;margin-top:5px}
+  .bug .pag{color:#6b7da0;font-size:11.5px;margin-top:5px;word-break:break-all}
+  .vacio{text-align:center;color:var(--suave);padding:30px}
+  .nota{background:#2a2412;border:1px solid #574a1c;border-radius:10px;padding:11px 14px;font-size:12.5px;color:#e8d79a;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎯 Cazador de bugs</h1>
+  <p class="sub">Analiza una web autorizada y lista los posibles fallos de seguridad, ordenados por gravedad.</p>
+
+  <div class="nota">⚖️ Úsalo solo contra <b>tu propia web</b>, un <b>lab de práctica</b>, o un programa donde estés inscrito y que <b>permita herramientas automáticas</b>. En objetivos reales, deja marcado el <b>modo respetuoso</b>.</div>
+
+  <!-- Paso 1: conectar a ALC -->
+  <div class="card" id="cardLogin">
+    <b>1 · Conéctate</b>
+    <div class="mini">Entra con tu usuario del panel para poder lanzar análisis.</div>
+    <div class="fila">
+      <div><label>Usuario</label><input type="text" id="alcUser" value="admin" autocomplete="username"></div>
+      <div><label>Contraseña</label><input type="password" id="alcPass" autocomplete="current-password"></div>
+    </div>
+    <button id="btnLogin" onclick="conectar()">Conectar</button>
+    <div class="estado" id="estLogin"></div>
+  </div>
+
+  <!-- Paso 2: objetivo -->
+  <div class="card" id="cardCaza" style="opacity:.5;pointer-events:none">
+    <b>2 · ¿Qué analizamos?</b>
+    <label>Dirección de la web (URL)</label>
+    <input type="text" id="url" placeholder="http://192.168.1.100:3001/">
+
+    <label class="chk"><input type="checkbox" id="respetuoso" checked> Modo respetuoso (solo análisis pasivo, sin sondas activas)</label>
+
+    <details class="avanzado">
+      <summary>Opciones avanzadas (login en la web, IA…)</summary>
+      <div class="fila">
+        <div><label>URL de login (opcional)</label><input type="text" id="loginUrl" placeholder="…/#/login"></div>
+      </div>
+      <div class="fila">
+        <div><label>Usuario en la web</label><input type="text" id="tUser" autocomplete="off"></div>
+        <div><label>Contraseña en la web</label><input type="password" id="tPass" autocomplete="off"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="usarIA"> Priorizar hallazgos con IA (más lento)</label>
+    </details>
+
+    <button id="btnCaza" onclick="cazar()">🔎 Buscar bugs</button>
+    <div class="estado" id="estCaza"></div>
+  </div>
+
+  <div class="cargando" id="cargando"><div class="spin"></div>Analizando… esto puede tardar un minuto.</div>
+  <div id="resultados"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+async function api(ruta, cuerpo){
+  const r = await fetch(ruta,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(cuerpo)});
+  let d={}; try{d=await r.json()}catch(e){}
+  return {ok:r.ok, datos:d};
+}
+function msg(el, texto, tipo){ el.className='estado '+(tipo||'info'); el.textContent=texto; }
+
+async function conectar(){
+  const b=$('btnLogin'); b.disabled=true;
+  const {ok,datos}=await api('/api/login',{usuario:$('alcUser').value.trim(),password:$('alcPass').value});
+  b.disabled=false;
+  if(ok && datos.ok){
+    msg($('estLogin'),'Conectado como '+(datos.usuario?.usuario||'usuario')+' ✓','info');
+    const c=$('cardCaza'); c.style.opacity='1'; c.style.pointerEvents='auto';
+    if(!$('url').value) $('url').focus();
+  } else {
+    msg($('estLogin'), datos.error||'No se pudo conectar','err');
+  }
+}
+
+async function cazar(){
+  const url=$('url').value.trim();
+  if(!url){ msg($('estCaza'),'Pon una URL','err'); return; }
+  $('btnCaza').disabled=true; $('estCaza').style.display='none';
+  $('resultados').innerHTML=''; $('cargando').classList.add('on');
+  const respetuoso=$('respetuoso').checked;
+  const cuerpo={
+    url, usarIA:$('usarIA').checked,
+    profundidad: respetuoso?0:1, maxPaginas: respetuoso?3:8,
+    ejercitarApi: !respetuoso, sondearRutas: !respetuoso,
+    runId:'caza-'+Date.now()
+  };
+  const lu=$('loginUrl').value.trim(), tu=$('tUser').value.trim();
+  if(lu && tu){ cuerpo.loginUrl=lu; cuerpo.user=tu; cuerpo.password=$('tPass').value;
+    cuerpo.selectoresLogin={usuario:['#email','input[type=email]','#user','#username'],password:['#password'],submit:['#loginButton','button[type=submit]','button.btn-submit']}; }
+  const {datos}=await api('/api/agente',cuerpo);
+  $('cargando').classList.remove('on'); $('btnCaza').disabled=false;
+  if(!datos || datos.ok===false){ msg($('estCaza'), (datos&&datos.error)||'Falló el análisis','err'); return; }
+  pintar(datos);
+}
+
+function pintar(r){
+  const cont=$('resultados'); const s=r.resumen||{};
+  const bugs=(r.hallazgos||[]).slice().sort((a,b)=>({alta:0,media:1,baja:2}[a.severidad]-{alta:0,media:1,baja:2}[b.severidad]));
+  let html='<div class="card">';
+  html+='<div class="resumen">'
+    +'<span class="pill a">'+(s.alta||0)+' altas</span>'
+    +'<span class="pill m">'+(s.media||0)+' medias</span>'
+    +'<span class="pill b">'+(s.baja||0)+' bajas</span></div>';
+  if(r.analisisIA && r.analisisIA.resumenEjecutivo)
+    html+='<div class="ia"><b>IA:</b> '+esc(r.analisisIA.resumenEjecutivo)+'</div>';
+  if(!bugs.length){ html+='<div class="vacio">Sin hallazgos. 🎉</div>'; }
+  else for(const h of bugs){
+    html+='<div class="bug '+h.severidad+'">'
+      +'<div class="top"><span class="sev '+h.severidad+'">'+h.severidad+'</span><h3>'+esc(h.titulo)+'</h3></div>'
+      +(h.detalle?'<div class="det">'+esc(h.detalle)+'</div>':'')
+      +(h.sugerencia?'<div class="sug">💡 '+esc(h.sugerencia)+'</div>':'')
+      +(h.pagina?'<div class="pag">'+esc(h.pagina)+'</div>':'')
+      +'</div>';
+  }
+  html+='</div>';
+  cont.innerHTML=html;
+}
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+$('alcPass').addEventListener('keydown',e=>{if(e.key==='Enter')conectar()});
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')cazar()});
+</script>
+</body>
+</html>
