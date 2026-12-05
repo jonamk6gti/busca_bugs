@@ -34,6 +34,10 @@
   .cargando.on{display:block}
   .spin{width:34px;height:34px;border:3px solid var(--borde);border-top-color:var(--acento);border-radius:50%;margin:0 auto 12px;animation:g 1s linear infinite}
   @keyframes g{to{transform:rotate(360deg)}}
+  .vivo{margin-top:16px;text-align:left;max-width:560px;margin-left:auto;margin-right:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .ppaso{color:var(--acento);margin-bottom:6px;word-break:break-all}
+  .plin{color:var(--suave);padding:2px 0;border-top:1px solid var(--borde);word-break:break-all}
+  .plin:first-child{border-top:0}
   .resumen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   .pill{padding:7px 13px;border-radius:999px;font-size:14px;font-weight:600;background:var(--panel2);border:1px solid var(--borde)}
   .pill.a{color:var(--alta)} .pill.m{color:var(--media)} .pill.b{color:var(--baja)}
@@ -96,7 +100,7 @@
     <div class="estado" id="estCaza"></div>
   </div>
 
-  <div class="cargando" id="cargando"><div class="spin"></div>Analizando… esto puede tardar un minuto.</div>
+  <div class="cargando" id="cargando"><div class="spin"></div>Analizando… esto puede tardar un minuto.<div class="vivo" id="vivo"></div></div>
   <div id="resultados"></div>
 </div>
 
@@ -122,11 +126,28 @@ async function conectar(){
   }
 }
 
+let pollId=null;
+function pararPoll(){ if(pollId){ clearInterval(pollId); pollId=null; } }
+function vivoPoll(runId){
+  pararPoll();
+  pollId=setInterval(async()=>{
+    try{
+      const r=await fetch('/api/agente/progreso/'+encodeURIComponent(runId),{credentials:'same-origin'});
+      const d=await r.json();
+      const lineas=(d.log||[]).slice(-7);
+      let cab='';
+      if(d.paso && d.paso.total) cab='<div class="ppaso">Auditando página '+d.paso.i+'/'+d.paso.total+'</div>';
+      $('vivo').innerHTML=cab+lineas.map(l=>'<div class="plin">'+esc(l)+'</div>').join('');
+      if(d.terminado) pararPoll();
+    }catch(e){}
+  },1000);
+}
+
 async function cazar(){
   const url=$('url').value.trim();
   if(!url){ msg($('estCaza'),'Pon una URL','err'); return; }
   $('btnCaza').disabled=true; $('estCaza').style.display='none';
-  $('resultados').innerHTML=''; $('cargando').classList.add('on');
+  $('resultados').innerHTML=''; $('vivo').innerHTML=''; $('cargando').classList.add('on');
   const respetuoso=$('respetuoso').checked;
   const cuerpo={
     url, usarIA:$('usarIA').checked,
@@ -137,8 +158,10 @@ async function cazar(){
   const lu=$('loginUrl').value.trim(), tu=$('tUser').value.trim();
   if(lu && tu){ cuerpo.loginUrl=lu; cuerpo.user=tu; cuerpo.password=$('tPass').value;
     cuerpo.selectoresLogin={usuario:['#email','input[type=email]','#user','#username'],password:['#password'],submit:['#loginButton','button[type=submit]','button.btn-submit']}; }
-  const {datos}=await api('/api/agente',cuerpo);
-  $('cargando').classList.remove('on'); $('btnCaza').disabled=false;
+  vivoPoll(cuerpo.runId); // muestra en vivo "qué está haciendo" mientras corre
+  let datos;
+  try{ ({datos}=await api('/api/agente',cuerpo)); }
+  finally{ pararPoll(); $('cargando').classList.remove('on'); $('btnCaza').disabled=false; }
   if(!datos || datos.ok===false){ msg($('estCaza'), (datos&&datos.error)||'Falló el análisis','err'); return; }
   pintar(datos);
 }
