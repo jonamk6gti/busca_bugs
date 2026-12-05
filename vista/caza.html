@@ -54,6 +54,16 @@
   .bug .pag{color:#6b7da0;font-size:11.5px;margin-top:5px;word-break:break-all}
   .vacio{text-align:center;color:var(--suave);padding:30px}
   .nota{background:#2a2412;border:1px solid #574a1c;border-radius:10px;padding:11px 14px;font-size:12.5px;color:#e8d79a;margin-bottom:16px}
+  .guia{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:4px 16px;margin-bottom:16px}
+  .guia>summary{cursor:pointer;color:var(--acento);font-size:14px;font-weight:600;padding:12px 0;list-style:none}
+  .guia>summary::-webkit-details-marker{display:none}
+  .guia>summary::before{content:"▸ ";color:var(--acento)}
+  .guia[open]>summary::before{content:"▾ "}
+  .guia h4{margin:14px 0 6px;font-size:13px;color:var(--txt)}
+  .guia ol,.guia ul{margin:0 0 10px;padding-left:20px;color:var(--suave);font-size:13px;line-height:1.7}
+  .guia li{margin-bottom:3px} .guia b{color:var(--txt)}
+  .guia .cobra{color:var(--ok)} .guia code{background:var(--panel2);padding:1px 5px;border-radius:5px;font-size:12px}
+  .guia .pie{font-size:12px;color:#e8d79a;border-top:1px solid var(--borde);padding:10px 0;margin-top:6px}
 </style>
 </head>
 <body>
@@ -62,6 +72,35 @@
   <p class="sub">Analiza una web autorizada y lista los posibles fallos de seguridad, ordenados por gravedad.</p>
 
   <div class="nota">⚖️ Úsalo solo contra <b>tu propia web</b>, un <b>lab de práctica</b>, o un programa donde estés inscrito y que <b>permita herramientas automáticas</b>. En objetivos reales, marca el <b>modo respetuoso</b>.</div>
+
+  <!-- Guía de uso dentro del propio programa -->
+  <details class="guia">
+    <summary>¿Cómo cazar bugs? (guía rápida)</summary>
+
+    <h4>Pasos</h4>
+    <ol>
+      <li><b>Conéctate</b> con tu usuario del panel (paso 1).</li>
+      <li>Pega la <b>URL del objetivo</b> autorizado (p. ej. tu lab <code>http://192.168.1.100:3001/</code>).</li>
+      <li>Deja el <b>modo completo</b> (por defecto) para que lance las sondas activas. Marca <b>modo respetuoso</b> solo si el programa no permite escaneo o quieres ir suave.</li>
+      <li>¿Buscas bugs que necesitan sesión (IDOR, falta de auth)? Abre <b>Opciones avanzadas</b> y pon la <b>URL de login</b> + usuario y contraseña <i>de la web objetivo</i> (no los del panel).</li>
+      <li>Pulsa <b>🔎 Buscar bugs</b> y mira el <b>progreso en vivo</b> (qué rastrea y qué sonda lanza).</li>
+      <li>Revisa los hallazgos ordenados por gravedad. Los que dicen <b>"candidato"</b> hay que <b>confirmarlos a mano</b> antes de reportar.</li>
+    </ol>
+
+    <h4>Qué busca</h4>
+    <ul>
+      <li><span class="cobra">Suelen pagar:</span> <b>inyección</b> (SQL u otra), <b>IDOR/BOLA</b> (leer datos de otros usuarios), <b>falta de autenticación</b>, <b>CORS</b> mal configurado y <b>open redirect</b>.</li>
+      <li><span class="cobra">Apoyo:</span> secretos expuestos, rutas/ficheros sensibles, cabeceras de seguridad y accesibilidad.</li>
+    </ul>
+
+    <h4>Para que sea cobrable</h4>
+    <ul>
+      <li><b>Confirma a mano</b> el hallazgo (reproduce el IDOR con dos cuentas, verifica el error de SQL, etc.).</li>
+      <li>Repórtalo <b>en el programa de recompensas</b> con pasos claros e impacto. El agente encuentra y prioriza; la prueba final la haces tú.</li>
+    </ul>
+
+    <div class="pie">⚖️ Solo objetivos autorizados: tu web, un lab, o un programa donde estés inscrito y que permita herramientas automáticas. Escanear sin permiso es ilegal.</div>
+  </details>
 
   <!-- Paso 1: conectar a ALC -->
   <div class="card" id="cardLogin">
