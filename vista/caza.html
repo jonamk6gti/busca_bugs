@@ -57,7 +57,7 @@
   <h1>🎯 Cazador de bugs</h1>
   <p class="sub">Analiza una web autorizada y lista los posibles fallos de seguridad, ordenados por gravedad.</p>
 
-  <div class="nota">⚖️ Úsalo solo contra <b>tu propia web</b>, un <b>lab de práctica</b>, o un programa donde estés inscrito y que <b>permita herramientas automáticas</b>. En objetivos reales, deja marcado el <b>modo respetuoso</b>.</div>
+  <div class="nota">⚖️ Úsalo solo contra <b>tu propia web</b>, un <b>lab de práctica</b>, o un programa donde estés inscrito y que <b>permita herramientas automáticas</b>. En objetivos reales, marca el <b>modo respetuoso</b>.</div>
 
   <!-- Paso 1: conectar a ALC -->
   <div class="card" id="cardLogin">
@@ -77,7 +77,8 @@
     <label>Dirección de la web (URL)</label>
     <input type="text" id="url" placeholder="http://192.168.1.100:3001/">
 
-    <label class="chk"><input type="checkbox" id="respetuoso" checked> Modo respetuoso (solo análisis pasivo, sin sondas activas)</label>
+    <label class="chk"><input type="checkbox" id="respetuoso"> Modo respetuoso (solo análisis pasivo — márcalo para webs reales)</label>
+    <div class="mini">Por defecto va en <b>modo completo</b>: rastreo + sondas activas (IDOR, inyección, CORS, falta de auth).</div>
 
     <details class="avanzado">
       <summary>Opciones avanzadas (login en la web, IA…)</summary>
@@ -129,7 +130,7 @@ async function cazar(){
   const respetuoso=$('respetuoso').checked;
   const cuerpo={
     url, usarIA:$('usarIA').checked,
-    profundidad: respetuoso?0:1, maxPaginas: respetuoso?3:8,
+    profundidad: respetuoso?0:2, maxPaginas: respetuoso?3:12,
     ejercitarApi: !respetuoso, sondearRutas: !respetuoso,
     runId:'caza-'+Date.now()
   };
