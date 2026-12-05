@@ -228,23 +228,33 @@ async function cazar(){
 }
 
 function pintar(r){
-  const cont=$('resultados'); const s=r.resumen||{};
-  const bugs=(r.hallazgos||[]).slice().sort((a,b)=>({alta:0,media:1,baja:2}[a.severidad]-{alta:0,media:1,baja:2}[b.severidad]));
+  const cont=$('resultados');
+  const orden={alta:0,media:1,baja:2};
+  const all=(r.hallazgos||[]).slice().sort((a,b)=>orden[a.severidad]-orden[b.severidad]);
+  // En modo cazador lo que importa es SEGURIDAD. Accesibilidad/rendimiento/calidad van aparte,
+  // porque no son bugs cobrables y, contados como "altas", despistan.
+  const seg=all.filter(h=>h.area==='seguridad');
+  const otros=all.filter(h=>h.area!=='seguridad');
+  const nSeg=sev=>seg.filter(h=>h.severidad===sev).length;
+  const bug=h=>'<div class="bug '+h.severidad+'">'
+    +'<div class="top"><span class="sev '+h.severidad+'">'+h.severidad+'</span><h3>'+esc(h.titulo)+'</h3></div>'
+    +(h.detalle?'<div class="det">'+esc(h.detalle)+'</div>':'')
+    +(h.sugerencia?'<div class="sug">💡 '+esc(h.sugerencia)+'</div>':'')
+    +(h.pagina?'<div class="pag">'+esc(h.pagina)+'</div>':'')
+    +'</div>';
   let html='<div class="card">';
   html+='<div class="resumen">'
-    +'<span class="pill a">'+(s.alta||0)+' altas</span>'
-    +'<span class="pill m">'+(s.media||0)+' medias</span>'
-    +'<span class="pill b">'+(s.baja||0)+' bajas</span></div>';
+    +'<span class="pill a">'+nSeg('alta')+' altas</span>'
+    +'<span class="pill m">'+nSeg('media')+' medias</span>'
+    +'<span class="pill b">'+nSeg('baja')+' bajas</span>'
+    +'<span class="pill" style="opacity:.6">seguridad</span></div>';
   if(r.analisisIA && r.analisisIA.resumenEjecutivo)
     html+='<div class="ia"><b>IA:</b> '+esc(r.analisisIA.resumenEjecutivo)+'</div>';
-  if(!bugs.length){ html+='<div class="vacio">Sin hallazgos. 🎉</div>'; }
-  else for(const h of bugs){
-    html+='<div class="bug '+h.severidad+'">'
-      +'<div class="top"><span class="sev '+h.severidad+'">'+h.severidad+'</span><h3>'+esc(h.titulo)+'</h3></div>'
-      +(h.detalle?'<div class="det">'+esc(h.detalle)+'</div>':'')
-      +(h.sugerencia?'<div class="sug">💡 '+esc(h.sugerencia)+'</div>':'')
-      +(h.pagina?'<div class="pag">'+esc(h.pagina)+'</div>':'')
-      +'</div>';
+  if(!seg.length){ html+='<div class="vacio">Sin bugs de seguridad. 🎉</div>'; }
+  else html+=seg.map(bug).join('');
+  if(otros.length){
+    html+='<details class="guia" style="margin-top:14px"><summary>Accesibilidad y otros ('+otros.length+') — no son bugs de seguridad</summary>'
+      +'<div style="margin-top:10px">'+otros.map(bug).join('')+'</div></details>';
   }
   html+='</div>';
   cont.innerHTML=html;
