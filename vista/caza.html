@@ -384,12 +384,29 @@ function construirInformeHtml(r){
 function descargarPdf(){
   if(!ultimoResultado){ return; }
   const html=construirInformeHtml(ultimoResultado);
-  const w=window.open('', '_blank');
-  if(!w){ alert('El navegador bloqueó la ventana. Permite las ventanas emergentes para generar el PDF.'); return; }
-  w.document.open(); w.document.write(html); w.document.close();
-  w.focus();
-  // Esperar a que pinte y lanzar el diálogo de impresión (Guardar como PDF)
-  setTimeout(()=>{ try{ w.print(); }catch(e){} }, 400);
+  // iframe oculto con srcdoc: no lo bloquean los pop-ups y la impresión usa su propio documento.
+  const ifr=document.createElement('iframe');
+  ifr.setAttribute('aria-hidden','true');
+  ifr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  const limpiar=()=>{ setTimeout(()=>{ try{ ifr.remove(); }catch(e){} }, 1000); };
+  ifr.onload=()=>{
+    setTimeout(()=>{
+      try{
+        const win=ifr.contentWindow;
+        win.focus();
+        win.onafterprint=limpiar;
+        win.print();
+      }catch(e){
+        // Respaldo: pestaña nueva si el navegador no permite imprimir el iframe.
+        const w=window.open('', '_blank');
+        if(w){ w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(()=>{ try{ w.print(); }catch(_){} }, 500); }
+        else { alert('Permite las ventanas emergentes para generar el PDF.'); }
+        limpiar();
+      }
+    }, 250);
+  };
+  ifr.srcdoc=html;
+  document.body.appendChild(ifr);
 }
 $('alcPass').addEventListener('keydown',e=>{if(e.key==='Enter')conectar()});
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')cazar()});
