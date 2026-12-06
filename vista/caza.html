@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>jonamk6gti · Cazador de bugs</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><polygon points='24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5' fill='none' stroke='%234f8cff' stroke-width='3'/><circle cx='24' cy='24' r='8' fill='none' stroke='%238a5cff' stroke-width='3'/><circle cx='24' cy='24' r='2.5' fill='%23ff5a6a'/></svg>">
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2740; --borde:#2b3755;
+    --txt:#e8edf7; --suave:#9fb0cc; --acento:#4f8cff; --acento2:#3f74d6;
+    --alta:#ff5a6a; --media:#ffb34d; --baja:#8aa0c4; --ok:#35c28a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:26px;margin:4px 0 2px;display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+  .brand .logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 0 12px rgba(122,92,255,.4))}
+  .brand .name{font-size:28px;font-weight:800;letter-spacing:.3px;line-height:1.05;
+    background:linear-gradient(92deg,#4f8cff 0%,#8a5cff 55%,#ff5a6a 115%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .tag{font-size:11px;color:var(--suave);letter-spacing:3px;text-transform:uppercase;margin-top:3px}
+  .sub{color:var(--suave);margin:0 0 20px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--suave);margin:10px 0 4px}
+  input[type=text],input[type=password]{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--borde);background:var(--panel2);color:var(--txt);font-size:15px}
+  input:focus{outline:none;border-color:var(--acento)}
+  .fila{display:flex;gap:10px}.fila>div{flex:1}
+  .chk{display:flex;align-items:center;gap:9px;margin-top:14px;color:var(--suave);font-size:14px;cursor:pointer}
+  .chk input{width:18px;height:18px;accent-color:var(--acento)}
+  button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:var(--acento);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  button:hover{background:var(--acento2)} button:disabled{opacity:.5;cursor:default}
+  .mini{font-size:12px;color:var(--suave);margin-top:8px}
+  .avanzado{margin-top:12px}
+  .avanzado summary{cursor:pointer;color:var(--acento);font-size:13px}
+  .estado{display:none;margin:14px 0;padding:12px 14px;border-radius:10px;font-size:14px}
+  .estado.info{display:block;background:var(--panel2);border:1px solid var(--borde);color:var(--suave)}
+  .estado.err{display:block;background:#3a1b22;border:1px solid #6b2b36;color:#ffc2cb}
+  .cargando{display:none;text-align:center;color:var(--suave);padding:26px}
+  .cargando.on{display:block}
+  .spin{width:34px;height:34px;border:3px solid var(--borde);border-top-color:var(--acento);border-radius:50%;margin:0 auto 12px;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .vivo{margin-top:16px;text-align:left;max-width:560px;margin-left:auto;margin-right:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .ppaso{color:var(--acento);margin-bottom:6px;word-break:break-all}
+  .plin{color:var(--suave);padding:2px 0;border-top:1px solid var(--borde);word-break:break-all}
+  .plin:first-child{border-top:0}
+  .resumen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .pill{padding:7px 13px;border-radius:999px;font-size:14px;font-weight:600;background:var(--panel2);border:1px solid var(--borde)}
+  .pill.a{color:var(--alta)} .pill.m{color:var(--media)} .pill.b{color:var(--baja)}
+  .ia{background:var(--panel2);border:1px solid var(--borde);border-left:3px solid var(--acento);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--txt)}
+  .ia b{color:var(--acento)}
+  .bug{background:var(--panel);border:1px solid var(--borde);border-radius:11px;padding:13px 15px;margin-bottom:10px;border-left:4px solid var(--baja)}
+  .bug.alta{border-left-color:var(--alta)} .bug.media{border-left-color:var(--media)} .bug.baja{border-left-color:var(--baja)}
+  .bug .top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+  .sev{font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:6px;letter-spacing:.5px}
+  .sev.alta{background:#3a1b22;color:var(--alta)} .sev.media{background:#3a2e17;color:var(--media)} .sev.baja{background:#20293c;color:var(--baja)}
+  .bug h3{margin:0;font-size:15px;font-weight:600;flex:1}
+  .bug .det{color:var(--suave);font-size:13.5px;margin:4px 0}
+  .bug .sug{color:var(--ok);font-size:13px;margin-top:5px}
+  .bug .pag{color:#6b7da0;font-size:11.5px;margin-top:5px;word-break:break-all}
+  .vacio{text-align:center;color:var(--suave);padding:30px}
+  .nota{background:#2a2412;border:1px solid #574a1c;border-radius:10px;padding:11px 14px;font-size:12.5px;color:#e8d79a;margin-bottom:16px}
+  .guia{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:4px 16px;margin-bottom:16px}
+  .guia>summary{cursor:pointer;color:var(--acento);font-size:14px;font-weight:600;padding:12px 0;list-style:none}
+  .guia>summary::-webkit-details-marker{display:none}
+  .guia>summary::before{content:"▸ ";color:var(--acento)}
+  .guia[open]>summary::before{content:"▾ "}
+  .guia h4{margin:14px 0 6px;font-size:13px;color:var(--txt)}
+  .guia ol,.guia ul{margin:0 0 10px;padding-left:20px;color:var(--suave);font-size:13px;line-height:1.7}
+  .guia li{margin-bottom:3px} .guia b{color:var(--txt)}
+  .guia .cobra{color:var(--ok)} .guia code{background:var(--panel2);padding:1px 5px;border-radius:5px;font-size:12px}
+  .guia .pie{font-size:12px;color:#e8d79a;border-top:1px solid var(--borde);padding:10px 0;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="jonamk6gti">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8a5cff"/>
+        </linearGradient>
+      </defs>
+      <polygon points="24,2 43.1,13 43.1,35 24,46 4.9,35 4.9,13" fill="url(#lg)" fill-opacity="0.12" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="9.5" fill="none" stroke="url(#lg)" stroke-width="2.2"/>
+      <path d="M24 9v6 M24 33v6 M9 24h6 M33 24h6" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3" fill="#ff5a6a"/>
+    </svg>
+    <div class="bt">
+      <div class="name">jonamk6gti</div>
+      <div class="tag">bug hunter · cazador de bugs</div>
+    </div>
+  </div>
+  <p class="sub">Analiza una web autorizada y lista los posibles fallos de seguridad, ordenados por gravedad.</p>
+
+  <div class="nota">⚖️ Úsalo solo contra <b>tu propia web</b>, un <b>lab de práctica</b>, o un programa donde estés inscrito y que <b>permita herramientas automáticas</b>. En objetivos reales, marca el <b>modo respetuoso</b>.</div>
+
+  <!-- Guía de uso dentro del propio programa -->
+  <details class="guia">
+    <summary>¿Cómo cazar bugs? (guía rápida)</summary>
+
+    <h4>Pasos</h4>
+    <ol>
+      <li><b>Conéctate</b> con tu usuario del panel (paso 1).</li>
+      <li>Pega la <b>URL del objetivo</b> autorizado (p. ej. tu lab <code>http://192.168.1.100:3001/</code>).</li>
+      <li>Deja el <b>modo completo</b> (por defecto) para que lance las sondas activas. Marca <b>modo respetuoso</b> solo si el programa no permite escaneo o quieres ir suave.</li>
+      <li>¿Buscas bugs que necesitan sesión (IDOR, falta de auth)? Abre <b>Opciones avanzadas</b> y pon la <b>URL de login</b> + usuario y contraseña <i>de la web objetivo</i> (no los del panel).</li>
+      <li>Pulsa <b>🔎 Buscar bugs</b> y mira el <b>progreso en vivo</b> (qué rastrea y qué sonda lanza).</li>
+      <li>Revisa los hallazgos ordenados por gravedad. Los que dicen <b>"candidato"</b> hay que <b>confirmarlos a mano</b> antes de reportar.</li>
+    </ol>
+
+    <h4>Qué busca</h4>
+    <ul>
+      <li><span class="cobra">Suelen pagar:</span> <b>inyección</b> (SQL u otra), <b>IDOR/BOLA</b> (leer datos de otros usuarios), <b>falta de autenticación</b>, <b>CORS</b> mal configurado y <b>open redirect</b>.</li>
+      <li><span class="cobra">Apoyo:</span> secretos expuestos, rutas/ficheros sensibles, cabeceras de seguridad y accesibilidad.</li>
+    </ul>
+
+    <h4>Para que sea cobrable</h4>
+    <ul>
+      <li><b>Confirma a mano</b> el hallazgo (reproduce el IDOR con dos cuentas, verifica el error de SQL, etc.).</li>
+      <li>Repórtalo <b>en el programa de recompensas</b> con pasos claros e impacto. El agente encuentra y prioriza; la prueba final la haces tú.</li>
+    </ul>
+
+    <div class="pie">⚖️ Solo objetivos autorizados: tu web, un lab, o un programa donde estés inscrito y que permita herramientas automáticas. Escanear sin permiso es ilegal.</div>
+  </details>
+
+  <!-- Paso 1: conectar a ALC -->
+  <div class="card" id="cardLogin">
+    <b>1 · Conéctate</b>
+    <div class="mini">Entra con tu usuario del panel para poder lanzar análisis.</div>
+    <div class="fila">
+      <div><label>Usuario</label><input type="text" id="alcUser" value="admin" autocomplete="username"></div>
+      <div><label>Contraseña</label><input type="password" id="alcPass" autocomplete="current-password"></div>
+    </div>
+    <button id="btnLogin" onclick="conectar()">Conectar</button>
+    <div class="estado" id="estLogin"></div>
+  </div>
+
+  <!-- Paso 2: objetivo -->
+  <div class="card" id="cardCaza" style="opacity:.5;pointer-events:none">
+    <b>2 · ¿Qué analizamos?</b>
+    <label>Dirección de la web (URL)</label>
+    <input type="text" id="url" placeholder="http://192.168.1.100:3001/">
+
+    <label class="chk"><input type="checkbox" id="respetuoso"> Modo respetuoso (solo análisis pasivo — márcalo para webs reales)</label>
+    <div class="mini">Por defecto va en <b>modo completo</b>: rastreo + sondas activas (IDOR, inyección, CORS, falta de auth, BFLA, JWT).</div>
+
+    <label class="chk"><input type="checkbox" id="escritura"> Probar mass assignment (⚠ hace peticiones de <b>escritura</b> PATCH/PUT)</label>
+    <div class="mini">Solo sobre tu recurso de cuenta y con sesión. Actívalo <b>únicamente</b> en tu lab o tu web (modifica datos de prueba).</div>
+
+    <details class="avanzado">
+      <summary>Opciones avanzadas (login en la web, IA…)</summary>
+      <div class="fila">
+        <div><label>URL de login (opcional)</label><input type="text" id="loginUrl" placeholder="…/#/login"></div>
+      </div>
+      <div class="fila">
+        <div><label>Usuario en la web</label><input type="text" id="tUser" autocomplete="off"></div>
+        <div><label>Contraseña en la web</label><input type="password" id="tPass" autocomplete="off"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="usarIA"> Priorizar hallazgos con IA (más lento)</label>
+    </details>
+
+    <button id="btnCaza" onclick="cazar()">🔎 Buscar bugs</button>
+    <div class="estado" id="estCaza"></div>
+  </div>
+
+  <div class="cargando" id="cargando"><div class="spin"></div>Analizando… esto puede tardar un minuto.<div class="vivo" id="vivo"></div></div>
+  <div id="resultados"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+async function api(ruta, cuerpo){
+  const r = await fetch(ruta,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(cuerpo)});
+  let d={}; try{d=await r.json()}catch(e){}
+  return {ok:r.ok, datos:d};
+}
+function msg(el, texto, tipo){ el.className='estado '+(tipo||'info'); el.textContent=texto; }
+
+async function conectar(){
+  const b=$('btnLogin'); b.disabled=true;
+  const {ok,datos}=await api('/api/login',{usuario:$('alcUser').value.trim(),password:$('alcPass').value});
+  b.disabled=false;
+  if(ok && datos.ok){
+    msg($('estLogin'),'Conectado como '+(datos.usuario?.usuario||'usuario')+' ✓','info');
+    const c=$('cardCaza'); c.style.opacity='1'; c.style.pointerEvents='auto';
+    if(!$('url').value) $('url').focus();
+  } else {
+    msg($('estLogin'), datos.error||'No se pudo conectar','err');
+  }
+}
+
+let pollId=null;
+function pararPoll(){ if(pollId){ clearInterval(pollId); pollId=null; } }
+function vivoPoll(runId){
+  pararPoll();
+  pollId=setInterval(async()=>{
+    try{
+      const r=await fetch('/api/agente/progreso/'+encodeURIComponent(runId),{credentials:'same-origin'});
+      const d=await r.json();
+      const lineas=(d.log||[]).slice(-7);
+      let cab='';
+      if(d.paso && d.paso.total) cab='<div class="ppaso">Auditando página '+d.paso.i+'/'+d.paso.total+'</div>';
+      $('vivo').innerHTML=cab+lineas.map(l=>'<div class="plin">'+esc(l)+'</div>').join('');
+      if(d.terminado) pararPoll();
+    }catch(e){}
+  },1000);
+}
+
+async function cazar(){
+  const url=$('url').value.trim();
+  if(!url){ msg($('estCaza'),'Pon una URL','err'); return; }
+  $('btnCaza').disabled=true; $('estCaza').style.display='none';
+  $('resultados').innerHTML=''; $('vivo').innerHTML=''; $('cargando').classList.add('on');
+  const respetuoso=$('respetuoso').checked;
+  const cuerpo={
+    url, usarIA:$('usarIA').checked,
+    profundidad: respetuoso?0:2, maxPaginas: respetuoso?3:12,
+    ejercitarApi: !respetuoso, sondearRutas: !respetuoso,
+    probarEscritura: $('escritura').checked && !respetuoso,
+    runId:'caza-'+Date.now()
+  };
+  const lu=$('loginUrl').value.trim(), tu=$('tUser').value.trim();
+  if(lu && tu){ cuerpo.loginUrl=lu; cuerpo.user=tu; cuerpo.password=$('tPass').value;
+    cuerpo.selectoresLogin={usuario:['#email','input[type=email]','#user','#username'],password:['#password'],submit:['#loginButton','button[type=submit]','button.btn-submit']}; }
+  vivoPoll(cuerpo.runId); // muestra en vivo "qué está haciendo" mientras corre
+  let datos;
+  try{ ({datos}=await api('/api/agente',cuerpo)); }
+  finally{ pararPoll(); $('cargando').classList.remove('on'); $('btnCaza').disabled=false; }
+  if(!datos || datos.ok===false){ msg($('estCaza'), (datos&&datos.error)||'Falló el análisis','err'); return; }
+  pintar(datos);
+}
+
+function pintar(r){
+  const cont=$('resultados');
+  const orden={alta:0,media:1,baja:2};
+  const all=(r.hallazgos||[]).slice().sort((a,b)=>orden[a.severidad]-orden[b.severidad]);
+  // En modo cazador lo que importa es SEGURIDAD. Accesibilidad/rendimiento/calidad van aparte,
+  // porque no son bugs cobrables y, contados como "altas", despistan.
+  const seg=all.filter(h=>h.area==='seguridad');
+  const otros=all.filter(h=>h.area!=='seguridad');
+  const nSeg=sev=>seg.filter(h=>h.severidad===sev).length;
+  const bug=h=>'<div class="bug '+h.severidad+'">'
+    +'<div class="top"><span class="sev '+h.severidad+'">'+h.severidad+'</span><h3>'+esc(h.titulo)+'</h3></div>'
+    +(h.detalle?'<div class="det">'+esc(h.detalle)+'</div>':'')
+    +(h.sugerencia?'<div class="sug">💡 '+esc(h.sugerencia)+'</div>':'')
+    +(h.pagina?'<div class="pag">'+esc(h.pagina)+'</div>':'')
+    +'</div>';
+  let html='<div class="card">';
+  html+='<div class="resumen">'
+    +'<span class="pill a">'+nSeg('alta')+' altas</span>'
+    +'<span class="pill m">'+nSeg('media')+' medias</span>'
+    +'<span class="pill b">'+nSeg('baja')+' bajas</span>'
+    +'<span class="pill" style="opacity:.6">seguridad</span></div>';
+  if(r.analisisIA && r.analisisIA.resumenEjecutivo)
+    html+='<div class="ia"><b>IA:</b> '+esc(r.analisisIA.resumenEjecutivo)+'</div>';
+  if(!seg.length){ html+='<div class="vacio">Sin bugs de seguridad. 🎉</div>'; }
+  else html+=seg.map(bug).join('');
+  if(otros.length){
+    html+='<details class="guia" style="margin-top:14px"><summary>Accesibilidad y otros ('+otros.length+') — no son bugs de seguridad</summary>'
+      +'<div style="margin-top:10px">'+otros.map(bug).join('')+'</div></details>';
+  }
+  html+='</div>';
+  cont.innerHTML=html;
+}
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+$('alcPass').addEventListener('keydown',e=>{if(e.key==='Enter')conectar()});
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')cazar()});
+</script>
+</body>
+</html>
