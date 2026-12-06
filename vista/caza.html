@@ -143,7 +143,10 @@
     <input type="text" id="url" placeholder="http://192.168.1.100:3001/">
 
     <label class="chk"><input type="checkbox" id="respetuoso"> Modo respetuoso (solo análisis pasivo — márcalo para webs reales)</label>
-    <div class="mini">Por defecto va en <b>modo completo</b>: rastreo + sondas activas (IDOR, inyección, CORS, falta de auth).</div>
+    <div class="mini">Por defecto va en <b>modo completo</b>: rastreo + sondas activas (IDOR, inyección, CORS, falta de auth, BFLA, JWT).</div>
+
+    <label class="chk"><input type="checkbox" id="escritura"> Probar mass assignment (⚠ hace peticiones de <b>escritura</b> PATCH/PUT)</label>
+    <div class="mini">Solo sobre tu recurso de cuenta y con sesión. Actívalo <b>únicamente</b> en tu lab o tu web (modifica datos de prueba).</div>
 
     <details class="avanzado">
       <summary>Opciones avanzadas (login en la web, IA…)</summary>
@@ -214,6 +217,7 @@ async function cazar(){
     url, usarIA:$('usarIA').checked,
     profundidad: respetuoso?0:2, maxPaginas: respetuoso?3:12,
     ejercitarApi: !respetuoso, sondearRutas: !respetuoso,
+    probarEscritura: $('escritura').checked && !respetuoso,
     runId:'caza-'+Date.now()
   };
   const lu=$('loginUrl').value.trim(), tu=$('tUser').value.trim();
