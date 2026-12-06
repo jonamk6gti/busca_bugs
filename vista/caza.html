@@ -157,6 +157,10 @@
         <div><label>Usuario en la web</label><input type="text" id="tUser" autocomplete="off"></div>
         <div><label>Contraseña en la web</label><input type="password" id="tPass" autocomplete="off"></div>
       </div>
+      <div class="fila">
+        <div><label>Contacto para el User-Agent (opcional)</label><input type="text" id="contacto" autocomplete="off" placeholder="tu-alias@wearehackerone.com"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="educado" checked> Modo educado: límite de 1 petición/segundo (exigido por GitHub, Visa, Acronis…)</label>
       <label class="chk"><input type="checkbox" id="usarIA"> Priorizar hallazgos con IA (más lento)</label>
     </details>
 
@@ -219,6 +223,8 @@ async function cazar(){
     profundidad: respetuoso?0:2, maxPaginas: respetuoso?3:12,
     ejercitarApi: !respetuoso, sondearRutas: !respetuoso,
     probarEscritura: $('escritura').checked && !respetuoso,
+    contacto: $('contacto').value.trim(),
+    minIntervaloMs: $('educado').checked ? 1000 : 0,
     runId:'caza-'+Date.now()
   };
   const lu=$('loginUrl').value.trim(), tu=$('tUser').value.trim();
