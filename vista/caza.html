@@ -170,6 +170,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
+let ultimoResultado = null;
 async function api(ruta, cuerpo){
   const r = await fetch(ruta,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(cuerpo)});
   let d={}; try{d=await r.json()}catch(e){}
@@ -228,10 +229,12 @@ async function cazar(){
   try{ ({datos}=await api('/api/agente',cuerpo)); }
   finally{ pararPoll(); $('cargando').classList.remove('on'); $('btnCaza').disabled=false; }
   if(!datos || datos.ok===false){ msg($('estCaza'), (datos&&datos.error)||'Falló el análisis','err'); return; }
+  datos.urlSolicitada=datos.urlSolicitada||url;
   pintar(datos);
 }
 
 function pintar(r){
+  ultimoResultado=r;
   const cont=$('resultados');
   const orden={alta:0,media:1,baja:2};
   const all=(r.hallazgos||[]).slice().sort((a,b)=>orden[a.severidad]-orden[b.severidad]);
@@ -251,7 +254,9 @@ function pintar(r){
     +'<span class="pill a">'+nSeg('alta')+' altas</span>'
     +'<span class="pill m">'+nSeg('media')+' medias</span>'
     +'<span class="pill b">'+nSeg('baja')+' bajas</span>'
-    +'<span class="pill" style="opacity:.6">seguridad</span></div>';
+    +'<span class="pill" style="opacity:.6">seguridad</span>'
+    +'<button type="button" onclick="descargarInforme()" style="margin-left:auto;padding:8px 14px;border:1px solid var(--borde);background:#1b2330;color:var(--txt);border-radius:9px;cursor:pointer;font-weight:600">📄 Descargar informe</button>'
+    +'</div>';
   if(r.analisisIA && r.analisisIA.resumenEjecutivo)
     html+='<div class="ia"><b>IA:</b> '+esc(r.analisisIA.resumenEjecutivo)+'</div>';
   if(!seg.length){ html+='<div class="vacio">Sin bugs de seguridad. 🎉</div>'; }
@@ -264,6 +269,72 @@ function pintar(r){
   cont.innerHTML=html;
 }
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// --- Informe descargable (.md): hallazgos + plan de acción ---
+function hostDe(u){ try{ return new URL(u).host; }catch(e){ return 'sitio'; } }
+function construirInforme(r){
+  const orden={alta:0,media:1,baja:2};
+  const etq={alta:'ALTA',media:'MEDIA',baja:'BAJA'};
+  const all=(r.hallazgos||[]).slice().sort((a,b)=>(orden[a.severidad]??9)-(orden[b.severidad]??9));
+  const seg=all.filter(h=>h.area==='seguridad');
+  const otros=all.filter(h=>h.area!=='seguridad');
+  const n=s=>seg.filter(h=>h.severidad===s).length;
+  const L=[];
+  L.push('# Informe de seguridad — '+(r.urlSolicitada||''));
+  L.push('');
+  L.push('Generado por **jonamk6gti · Cazador de bugs** — '+new Date().toLocaleString('es-ES'));
+  L.push('');
+  L.push('## Resumen');
+  L.push('- Seguridad: **'+n('alta')+' altas** · '+n('media')+' medias · '+n('baja')+' bajas');
+  if(otros.length) L.push('- Accesibilidad y otros (no son bugs de seguridad): '+otros.length);
+  L.push('');
+  // Plan de acción: recomendaciones únicas, con la mayor severidad en que aparecen
+  const plan=new Map();
+  for(const h of seg){
+    const t=(h.sugerencia||'').trim(); if(!t) continue;
+    if(!plan.has(t) || orden[h.severidad]<orden[plan.get(t)]) plan.set(t, h.severidad);
+  }
+  if(plan.size){
+    L.push('## Plan de acción (recomendaciones a aplicar)');
+    const items=[...plan.entries()].sort((a,b)=>(orden[a[1]]??9)-(orden[b[1]]??9));
+    for(const [texto,s] of items) L.push('- [ ] ('+etq[s]+') '+texto);
+    L.push('');
+  }
+  L.push('## Hallazgos de seguridad');
+  if(!seg.length) L.push('_Sin bugs de seguridad._');
+  for(const h of seg){
+    L.push('');
+    L.push('### ['+etq[h.severidad]+'] '+h.titulo);
+    if(h.detalle) L.push(h.detalle);
+    if(h.sugerencia) L.push('- **Recomendación:** '+h.sugerencia);
+    if(h.pagina) L.push('- **Ubicación:** '+h.pagina);
+  }
+  if(otros.length){
+    L.push('');
+    L.push('## Accesibilidad y otros (no son bugs de seguridad)');
+    for(const h of otros){
+      L.push('');
+      L.push('### ['+etq[h.severidad]+'] '+h.titulo);
+      if(h.detalle) L.push(h.detalle);
+      if(h.pagina) L.push('- '+h.pagina);
+    }
+  }
+  L.push('');
+  L.push('---');
+  L.push('_Nota: los hallazgos marcados como "candidato" requieren confirmación manual (PoC) antes de reportarlos a un programa de bug bounty._');
+  return L.join('\n');
+}
+function descargarInforme(){
+  if(!ultimoResultado){ return; }
+  const md=construirInforme(ultimoResultado);
+  const blob=new Blob([md],{type:'text/markdown;charset=utf-8'});
+  const fecha=new Date().toISOString().slice(0,10).replace(/-/g,'');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='informe-'+hostDe(ultimoResultado.urlSolicitada)+'-'+fecha+'.md';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
 $('alcPass').addEventListener('keydown',e=>{if(e.key==='Enter')conectar()});
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')cazar()});
 </script>
