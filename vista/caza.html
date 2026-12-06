@@ -255,7 +255,8 @@ function pintar(r){
     +'<span class="pill m">'+nSeg('media')+' medias</span>'
     +'<span class="pill b">'+nSeg('baja')+' bajas</span>'
     +'<span class="pill" style="opacity:.6">seguridad</span>'
-    +'<button type="button" onclick="descargarInforme()" style="margin-left:auto;padding:8px 14px;border:1px solid var(--borde);background:#1b2330;color:var(--txt);border-radius:9px;cursor:pointer;font-weight:600">📄 Descargar informe</button>'
+    +'<button type="button" onclick="descargarPdf()" style="margin-left:auto;padding:8px 14px;border:1px solid var(--borde);background:#1b2330;color:var(--txt);border-radius:9px;cursor:pointer;font-weight:600">🧾 Descargar PDF</button>'
+    +'<button type="button" onclick="descargarInforme()" style="padding:8px 14px;border:1px solid var(--borde);background:#1b2330;color:var(--txt);border-radius:9px;cursor:pointer;font-weight:600">📄 Markdown</button>'
     +'</div>';
   if(r.analisisIA && r.analisisIA.resumenEjecutivo)
     html+='<div class="ia"><b>IA:</b> '+esc(r.analisisIA.resumenEjecutivo)+'</div>';
@@ -334,6 +335,61 @@ function descargarInforme(){
   a.download='informe-'+hostDe(ultimoResultado.urlSolicitada)+'-'+fecha+'.md';
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+// --- Informe en PDF: genera un HTML con estilos y abre "Imprimir → Guardar como PDF" ---
+function construirInformeHtml(r){
+  const orden={alta:0,media:1,baja:2};
+  const etq={alta:'ALTA',media:'MEDIA',baja:'BAJA'};
+  const color={alta:'#dc2626',media:'#d97706',baja:'#2563eb'};
+  const all=(r.hallazgos||[]).slice().sort((a,b)=>(orden[a.severidad]??9)-(orden[b.severidad]??9));
+  const seg=all.filter(h=>h.area==='seguridad');
+  const otros=all.filter(h=>h.area!=='seguridad');
+  const n=s=>seg.filter(h=>h.severidad===s).length;
+  const plan=new Map();
+  for(const h of seg){ const t=(h.sugerencia||'').trim(); if(!t) continue;
+    if(!plan.has(t) || orden[h.severidad]<orden[plan.get(t)]) plan.set(t, h.severidad); }
+  const planItems=[...plan.entries()].sort((a,b)=>(orden[a[1]]??9)-(orden[b[1]]??9));
+  const chip=s=>'<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:'+color[s]+'">'+etq[s]+'</span>';
+  const bloque=(h,conSug)=>'<div style="border:1px solid #e5e7eb;border-left:4px solid '+(color[h.severidad]||'#9ca3af')+';border-radius:8px;padding:12px 14px;margin:10px 0;page-break-inside:avoid">'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">'+chip(h.severidad)+'<strong style="font-size:15px">'+esc(h.titulo)+'</strong></div>'
+    +(h.detalle?'<div style="color:#374151;margin:4px 0">'+esc(h.detalle)+'</div>':'')
+    +(conSug&&h.sugerencia?'<div style="margin-top:6px"><strong>Recomendación:</strong> '+esc(h.sugerencia)+'</div>':'')
+    +(h.pagina?'<div style="color:#6b7280;font-size:12px;margin-top:4px">'+esc(h.pagina)+'</div>':'')
+    +'</div>';
+  let body='';
+  body+='<h1 style="margin:0 0 4px;font-size:22px">Informe de seguridad</h1>';
+  body+='<div style="color:#6b7280;margin-bottom:2px">'+esc(r.urlSolicitada||'')+'</div>';
+  body+='<div style="color:#6b7280;font-size:12px;margin-bottom:18px">jonamk6gti · Cazador de bugs — '+esc(new Date().toLocaleString('es-ES'))+'</div>';
+  body+='<div style="display:flex;gap:10px;margin-bottom:18px">'
+    +'<div style="flex:1;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:'+color.alta+'">'+n('alta')+'</div><div style="font-size:12px;color:#6b7280">altas</div></div>'
+    +'<div style="flex:1;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:'+color.media+'">'+n('media')+'</div><div style="font-size:12px;color:#6b7280">medias</div></div>'
+    +'<div style="flex:1;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:'+color.baja+'">'+n('baja')+'</div><div style="font-size:12px;color:#6b7280">bajas</div></div>'
+    +'</div>';
+  if(planItems.length){
+    body+='<h2 style="font-size:17px;border-bottom:2px solid #111;padding-bottom:4px">Plan de acción (recomendaciones a aplicar)</h2><div style="margin:10px 0 18px">';
+    for(const [texto,s] of planItems) body+='<div style="margin:6px 0;page-break-inside:avoid">☐ '+chip(s)+' '+esc(texto)+'</div>';
+    body+='</div>';
+  }
+  body+='<h2 style="font-size:17px;border-bottom:2px solid #111;padding-bottom:4px">Hallazgos de seguridad</h2>';
+  body+= seg.length ? seg.map(h=>bloque(h,true)).join('') : '<div style="color:#6b7280;margin:10px 0">Sin bugs de seguridad.</div>';
+  if(otros.length){
+    body+='<h2 style="font-size:17px;border-bottom:2px solid #111;padding-bottom:4px;margin-top:20px">Accesibilidad y otros (no son bugs de seguridad)</h2>';
+    body+=otros.map(h=>bloque(h,false)).join('');
+  }
+  body+='<p style="color:#6b7280;font-size:12px;margin-top:22px;border-top:1px solid #e5e7eb;padding-top:10px">Nota: los hallazgos marcados como "candidato" requieren confirmación manual (PoC) antes de reportarlos a un programa de bug bounty.</p>';
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe de seguridad — '+esc(hostDe(r.urlSolicitada))+'</title>'
+    +'<style>@page{margin:18mm 16mm}body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111;line-height:1.45;max-width:800px;margin:0 auto;padding:16px}h2{margin-top:22px}</style></head>'
+    +'<body>'+body+'</body></html>';
+}
+function descargarPdf(){
+  if(!ultimoResultado){ return; }
+  const html=construirInformeHtml(ultimoResultado);
+  const w=window.open('', '_blank');
+  if(!w){ alert('El navegador bloqueó la ventana. Permite las ventanas emergentes para generar el PDF.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  w.focus();
+  // Esperar a que pinte y lanzar el diálogo de impresión (Guardar como PDF)
+  setTimeout(()=>{ try{ w.print(); }catch(e){} }, 400);
 }
 $('alcPass').addEventListener('keydown',e=>{if(e.key==='Enter')conectar()});
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')cazar()});
