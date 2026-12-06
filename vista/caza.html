@@ -143,10 +143,10 @@
     <input type="text" id="url" placeholder="http://192.168.1.100:3001/">
 
     <label class="chk"><input type="checkbox" id="respetuoso"> Modo respetuoso (solo análisis pasivo — márcalo para webs reales)</label>
-    <div class="mini">Por defecto va en <b>modo completo</b>: rastreo + sondas activas (IDOR, inyección, CORS, falta de auth, BFLA, JWT).</div>
+    <div class="mini">Por defecto va en <b>modo completo</b>: rastreo + sondas activas (IDOR, inyección, CORS, falta de auth, BFLA, JWT, LFI/path traversal, introspección de GraphQL).</div>
 
-    <label class="chk"><input type="checkbox" id="escritura"> Probar mass assignment (⚠ hace peticiones de <b>escritura</b> PATCH/PUT)</label>
-    <div class="mini">Solo sobre tu recurso de cuenta y con sesión. Actívalo <b>únicamente</b> en tu lab o tu web (modifica datos de prueba).</div>
+    <label class="chk"><input type="checkbox" id="escritura"> Probar mass assignment (⚠ hace peticiones de <b>escritura</b> PATCH/PUT y prueba el <b>registro</b>)</label>
+    <div class="mini">Sobre tu recurso de cuenta y el alta de usuarios. Actívalo <b>únicamente</b> en tu lab o tu web (modifica/crea datos de prueba).</div>
 
     <details class="avanzado">
       <summary>Opciones avanzadas (login en la web, IA…)</summary>
