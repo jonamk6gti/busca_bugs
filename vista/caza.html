@@ -170,19 +170,27 @@
     <div class="estado" id="estCaza"></div>
   </div>
 
-  <div class="cargando" id="cargando"><div class="spin"></div>Analizando… esto puede tardar un minuto.<div class="vivo" id="vivo"></div></div>
+  <div class="cargando" id="cargando"><div class="spin"></div>Analizando… esto puede tardar un minuto.<div style="margin-top:12px"><button type="button" id="btnDetener" onclick="detener()" style="padding:8px 16px;border:1px solid var(--borde);background:#3a1b1b;color:#ffb4b4;border-radius:9px;cursor:pointer;font-weight:600">⏹ Detener</button></div><div class="vivo" id="vivo"></div></div>
   <div id="resultados"></div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
 let ultimoResultado = null;
+let runActual = null, detenido = false;
 async function api(ruta, cuerpo){
   const r = await fetch(ruta,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(cuerpo)});
   let d={}; try{d=await r.json()}catch(e){}
   return {ok:r.ok, datos:d};
 }
 function msg(el, texto, tipo){ el.className='estado '+(tipo||'info'); el.textContent=texto; }
+
+async function detener(){
+  if(!runActual) return;
+  detenido=true;
+  const b=$('btnDetener'); if(b){ b.disabled=true; b.textContent='Deteniendo…'; }
+  try{ await api('/api/ejecuciones/'+encodeURIComponent(runActual)+'/cancelar',{}); }catch(e){}
+}
 
 async function conectar(){
   const b=$('btnLogin'); b.disabled=true;
@@ -234,10 +242,13 @@ async function cazar(){
   const lu=$('loginUrl').value.trim(), tu=$('tUser').value.trim();
   if(lu && tu){ cuerpo.loginUrl=lu; cuerpo.user=tu; cuerpo.password=$('tPass').value;
     cuerpo.selectoresLogin={usuario:['#email','input[type=email]','#user','#username'],password:['#password'],submit:['#loginButton','button[type=submit]','button.btn-submit']}; }
+  runActual=cuerpo.runId; detenido=false;
+  const bd=$('btnDetener'); if(bd){ bd.disabled=false; bd.textContent='⏹ Detener'; }
   vivoPoll(cuerpo.runId); // muestra en vivo "qué está haciendo" mientras corre
   let datos;
   try{ ({datos}=await api('/api/agente',cuerpo)); }
-  finally{ pararPoll(); $('cargando').classList.remove('on'); $('btnCaza').disabled=false; }
+  finally{ pararPoll(); $('cargando').classList.remove('on'); $('btnCaza').disabled=false; runActual=null; }
+  if(detenido){ msg($('estCaza'),'Análisis detenido.','info'); return; }
   if(!datos || datos.ok===false){ msg($('estCaza'), (datos&&datos.error)||'Falló el análisis','err'); return; }
   datos.urlSolicitada=datos.urlSolicitada||url;
   pintar(datos);
