@@ -159,7 +159,9 @@
       </div>
       <div class="fila">
         <div><label>Contacto para el User-Agent (opcional)</label><input type="text" id="contacto" autocomplete="off" placeholder="tu-alias@wearehackerone.com"></div>
+        <div><label>Usuario de HackerOne (opcional)</label><input type="text" id="h1user" autocomplete="off" placeholder="tu-usuario"></div>
       </div>
+      <label class="chk"><input type="checkbox" id="cabeceraBB"> Rastrear con la cabecera <b>X-Bug-Bounty: Hackerone-&lt;usuario&gt;</b> (la exigen Epic y otros)</label>
       <label class="chk"><input type="checkbox" id="educado" checked> Modo educado: límite de 1 petición/segundo (exigido por GitHub, Visa, Acronis…)</label>
       <label class="chk"><input type="checkbox" id="usarIA"> Priorizar hallazgos con IA (más lento)</label>
     </details>
@@ -225,6 +227,8 @@ async function cazar(){
     probarEscritura: $('escritura').checked && !respetuoso,
     contacto: $('contacto').value.trim(),
     minIntervaloMs: $('educado').checked ? 1000 : 0,
+    cabeceraBugBounty: $('cabeceraBB').checked,
+    hackerOneUser: $('h1user').value.trim(),
     runId:'caza-'+Date.now()
   };
   const lu=$('loginUrl').value.trim(), tu=$('tUser').value.trim();
